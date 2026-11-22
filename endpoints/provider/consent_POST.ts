@@ -46,7 +46,11 @@ export async function handle(request: Request) {
     if (result.status === 404) return Response.json({ message: "Organization not found" }, { status: 404 });
     return Response.json({ status });
   } catch (error) {
-    const status = error instanceof Error && error.message === "Not authenticated" ? 401 : 400;
-    return Response.json({ message: status === 401 ? "Not authenticated" : "Unable to update consent" }, { status });
+    const message = error instanceof Error ? error.message : "";
+    const status = message === "Not authenticated" ? 401
+      : message === "Insufficient role" ? 403 : 400;
+    const responseMessage = status === 401 ? "Not authenticated"
+      : status === 403 ? "Provider role required" : "Unable to update consent";
+    return Response.json({ message: responseMessage }, { status });
   }
 }
